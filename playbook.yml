@@ -1,0 +1,30 @@
+# test_setup_filter.yml
+---
+- name: Test setup filter
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Gather only selected facts
+      ansible.builtin.setup:
+        gather_subset:
+          - min
+          - '!hardware'
+          - '!ohai'
+          - '!facter'
+        filter:
+          - ansible_date_time
+          - ansible_distribution_version
+          - ansible_distribution_major_version
+          - ansible_hostname
+          - ansible_kernel
+
+    - name: Show gathered facts
+      ansible.builtin.debug:
+        msg:
+          date: "{{ ansible_date_time.date }}"
+          time: "{{ ansible_date_time.time }}"
+          distribution_version: "{{ ansible_distribution_version | default('undefined') }}"
+          distribution_major: "{{ ansible_distribution_major_version | default('undefined') }}"
+          hostname: "{{ ansible_hostname | default('undefined') }}"
+          kernel: "{{ ansible_kernel | default('undefined') }}"
